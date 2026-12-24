@@ -9,7 +9,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}b,small,s
 .hero{display:block;padding:70px 0}svg{width:100%;border-radius:12px}
 h1,h2,h3{font:normal clamp(36px,4.35vw,60px)/1.09 Georgia;letter-spacing:-.034em;margin:20px 0;text-wrap:balance}
 h2{font-size:clamp(30px,3.2vw,43px)}h3{font-size:26px}
-section{border-top:1px solid #cdd2d5;padding:40px 0;display:grid;grid-template-columns:24% 1fr}
+section{border-top:1px solid #cdd2d5;padding:40px 0;display:block}
 section small{padding-top:10px}section h2{margin-top:0}p{color:#404e5b;max-width:730px}
 details{padding:14px 18px;background:white;margin:8px 0;border-left:3px solid var(--accent)}
 summary{cursor:pointer;font-weight:600}summary:hover{color:var(--accent)}
@@ -29,28 +29,36 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .resources{display:flex;flex-wrap:wrap;gap:10px}
 .resources button:disabled{cursor:default;color:#164f43;background:#e2efe9;border:1px solid #abcfc0;font-size:14px;font-weight:600;opacity:1}
 .hero h1{width:100%;text-wrap:wrap}
+section small{display:block;padding:0}
+section h2,.wide h2{width:100%;margin:10px 0 22px}
+section p{max-width:none}
 </style></head><body id="top">
 <header><a href="https://www.ntu.edu.sg/"><img width="195" alt="NTU Singapore" src="ntu.png"></a><nav><a href="#overview">Overview</a><a href="#method">Method</a><a href="#analysis">Phase consistency</a><a href="#visual">Visual results</a><a href="#results">Quantitative results</a></nav></header>
 <main><div class="hero"><div><small>ICLR 2027</small><h1>Learning from Failure: Leveraging Unreliable Predictions in Semi-Supervised Real-World Adverse Weather Removal</h1>
 <p>Cap Dang Xuan Kiet &nbsp;·&nbsp; Tat-Jen Cham<br>Nanyang Technological University, Singapore</p><div class="resources"><button disabled>Paper &middot; Coming soon</button><button disabled>Code &middot; Coming soon</button></div></div>
 </div>
-<section id="overview"><small>01 / OVERVIEW</small><div><h2>What can a student learn from a teacher’s mistakes?</h2><p>A teacher trained on synthetic weather can introduce artifacts when it encounters real rain or haze. If the student treats these predictions as ground truth, it learns to reproduce the same mistakes.</p><p>We keep reliable predictions as training targets and store selected failures as negative examples. A contrastive loss encourages the student to move closer to the reliable target and away from both the failed restoration and the degraded input.</p></div></section>
-<section class="wide" id="method"><small>02 / METHOD</small><div><h2>Learning from unreliable predictions</h2>
+<section id="overview"><div><small>01</small><h2>Overview</h2>
+<h3>Why semi-supervised learning?</h3>
+<p>Capturing the same scene with and without rain, snow or haze is difficult. By the time the weather clears, the lighting may have changed and moving objects may have left the frame. Synthetic data gives us perfectly aligned image pairs, but simulated weather rarely captures the full range of conditions a camera encounters.</p>
+<p>We train on both sources. Paired synthetic images teach the model what a clean scene should look like. Unlabeled real photographs expose it to weather patterns that are hard to simulate, without requiring a matching clear image.</p>
+<h3>What can a student learn from a teacher's mistakes?</h3>
+<p>A teacher trained on synthetic weather can introduce artifacts when it encounters real rain or haze. If the student treats these predictions as ground truth, it learns to reproduce the same mistakes.</p><p>We keep reliable predictions as training targets and store selected failures as negative examples. A contrastive loss encourages the student to move closer to the reliable target and away from both the failed restoration and the degraded input.</p></div></section>
+<section class="wide" id="method"><div><small>02</small><h2>Method</h2>
 <figure><a href="pipeline.png" target="_blank" rel="noopener"><img src="pipeline.png" alt="Training pipeline. The student learns from labeled pairs and unlabeled inputs. Image quality scores separate EMA teacher predictions into reliable targets and unreliable negatives for contrastive learning. Adaptive phase consistency preserves scene structure."></a><figcaption><b>Overall training pipeline.</b> The teacher supplies both reliable targets and negative examples for the student. <a href="pipeline.png" target="_blank" rel="noopener"><b>View full size ?</b></a></figcaption></figure>
 
 <details open><summary><strong>01</strong> &nbsp; Teacher prediction</summary><p>The teacher restores an unlabeled image affected by rain or haze.</p></details>
 <details ><summary><strong>02</strong> &nbsp; Quality check</summary><p>Keep the strongest prediction as a target. A prediction worse than both the input and the best output can serve as a negative example.</p></details>
 <details ><summary><strong>03</strong> &nbsp; Student update</summary><p>Pull the student output toward the reliable reference and push it away from the degraded input and selected failures.</p></details></div></section>
-<section id="analysis"><small>03 / STRUCTURE</small><div><h2>Preserving scene structure</h2><p>The student also compares the Fourier phase of its output with the phases of the input and the reliable prediction. Image quality scores determine how much each reference contributes. For mild degradation, the input can still provide useful edges. Under severe degradation, the reliable prediction carries more weight.</p>
+<section id="analysis"><div><small>03</small><h2>Phase consistency</h2><p>The student also compares the Fourier phase of its output with the phases of the input and the reliable prediction. Image quality scores determine how much each reference contributes. For mild degradation, the input can still provide useful edges. Under severe degradation, the reliable prediction carries more weight.</p>
 </div></section>
 
-<section class="wide" id="visual"><small>04 / COMPARISONS</small><h2>Visual results</h2><p>Compare the input on the left with our restoration on the right. Red arrows highlight areas affected by rain, snow or haze. Select an image to view it at full size.</p>
+<section class="wide" id="visual"><small>04</small><h2>Visual results</h2><p>Compare the input on the left with our restoration on the right. Red arrows highlight areas affected by rain, snow or haze. Select an image to view it at full size.</p>
 <div class="filters"><button aria-pressed="true" aria-controls="overview-panel">All tasks</button><button aria-pressed="false" aria-controls="derain-panel">Deraining</button><button aria-pressed="false" aria-controls="desnow-panel">Desnowing</button><button aria-pressed="false" aria-controls="dehaze-panel">Dehazing</button></div>
 <figure id="overview-panel" ><a href="overview.jpg" target="_blank" rel="noopener"><img src="overview.jpg" alt="All tasks comparison of input, PromptIR, TKL, Histoformer, HOGformer, MODEM and our method"></a><figcaption>Deraining, dehazing and desnowing, from top to bottom. &nbsp; <a href="overview.jpg" target="_blank" rel="noopener"><b>Full size ↗</b></a></figcaption></figure>
 <figure id="derain-panel" hidden><a href="derain.jpg" target="_blank" rel="noopener"><img src="derain.jpg" alt="Deraining comparison of input, PromptIR, TKL, Histoformer, HOGformer, MODEM and our method"></a><figcaption>Deraining across seven real scenes. &nbsp; <a href="derain.jpg" target="_blank" rel="noopener"><b>Full size ↗</b></a></figcaption></figure>
 <figure id="desnow-panel" hidden><a href="desnow.jpg" target="_blank" rel="noopener"><img src="desnow.jpg" alt="Desnowing comparison of input, PromptIR, TKL, Histoformer, HOGformer, MODEM and our method"></a><figcaption>Desnowing in daylight and at night. &nbsp; <a href="desnow.jpg" target="_blank" rel="noopener"><b>Full size ↗</b></a></figcaption></figure>
 <figure id="dehaze-panel" hidden><a href="dehaze.jpg" target="_blank" rel="noopener"><img src="dehaze.jpg" alt="Dehazing comparison of input, PromptIR, TKL, Histoformer, HOGformer, MODEM and our method"></a><figcaption>Dehazing in urban and natural scenes. &nbsp; <a href="dehaze.jpg" target="_blank" rel="noopener"><b>Full size ↗</b></a></figcaption></figure></section>
-<script>const controls=document.querySelectorAll('.filters button');controls.forEach(b=>b.onclick=()=>controls.forEach(c=>{c.setAttribute('aria-pressed',String(c===b));document.getElementById(c.getAttribute('aria-controls')).hidden=c!==b}))</script><section id="results" class="wide"><small>05 / BENCHMARKS</small><h2>Quantitative results</h2>
+<script>const controls=document.querySelectorAll('.filters button');controls.forEach(b=>b.onclick=()=>controls.forEach(c=>{c.setAttribute('aria-pressed',String(c===b));document.getElementById(c.getAttribute('aria-controls')).hidden=c!==b}))</script><section id="results" class="wide"><small>05</small><h2>Quantitative results</h2>
 <p>Higher scores are better for all four image quality metrics. <b>Bold</b> marks the best score and <u>underlining</u> marks the second best in each column.</p>
 <h3>Table 1 · All-in-one setting</h3><p>One model handles rain, snow and haze. LIQE and CLIP-IQA measure image quality without a reference image.</p><div class="scroll" tabindex="0"><table id="unified" aria-label="Rain, Snow, Haze, Average"><thead><tr><th rowspan="2">Model</th><th rowspan="2">Venue</th><th colspan="2">Rain</th><th colspan="2">Snow</th><th colspan="2">Haze</th><th colspan="2">Average</th><th rowspan="2">Params<br>(M)</th><th rowspan="2">FLOP<br>(G)</th></tr><tr><th>LIQE ↑</th><th>CLIP-IQA ↑</th><th>LIQE ↑</th><th>CLIP-IQA ↑</th><th>LIQE ↑</th><th>CLIP-IQA ↑</th><th>LIQE ↑</th><th>CLIP-IQA ↑</th></tr></thead><tbody><tr><th scope="row">Restormer</th><td>CVPR22</td><td>2.277</td><td>0.437</td><td>3.172</td><td>0.510</td><td>1.918</td><td>0.366</td><td>2.456</td><td>0.438</td><td>26.12</td><td>141.00</td></tr>
 <tr><th scope="row">TransWeather</th><td>CVPR22</td><td>1.924</td><td>0.358</td><td>2.770</td><td>0.416</td><td>1.502</td><td>0.292</td><td>2.065</td><td>0.355</td><td>38.05</td><td>12.24</td></tr>
